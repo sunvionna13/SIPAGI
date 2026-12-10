@@ -108,8 +108,10 @@ export function createDataTable(container, {
     sortDirection: initialSort ? initialSort.direction : 'asc'
   };
 
+  // position:relative menjaga label tersembunyi (.sr-only) pada tombol ikon tetap di
+  // dalam area gulir tabel, sehingga halaman tidak melebar di layar HP.
   container.innerHTML = `
-    <div class="table-wrapper">
+    <div class="table-wrapper" style="position:relative">
       <table class="table">
         ${caption ? `<caption class="sr-only">${escapeHtml(caption)}</caption>` : ''}
         <thead></thead>

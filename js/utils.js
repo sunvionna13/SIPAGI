@@ -270,11 +270,14 @@ export function roundTo(value, decimals = 2) {
 /** Usia minimal penerapan klasifikasi IMT dewasa (keputusan proyek). */
 export const ADULT_AGE = 18;
 
-/** Kategori IMT dewasa sesuai spesifikasi proyek (klasifikasi WHO). */
+/**
+ * Kategori IMT dewasa sesuai spesifikasi proyek (klasifikasi WHO).
+ * color dipakai grafik: oranye, hijau, kuning, merah (mudah dibedakan satu sama lain).
+ */
 export const BMI_CATEGORIES = Object.freeze([
-  { key: 'underweight', label: 'Berat badan kurang', range: '< 18,5', min: -Infinity, max: 18.5, variant: 'warning', color: '#D98A00' },
+  { key: 'underweight', label: 'Berat badan kurang', range: '< 18,5', min: -Infinity, max: 18.5, variant: 'warning', color: '#F97316' },
   { key: 'normal', label: 'Normal', range: '18,5 – < 25', min: 18.5, max: 25, variant: 'success', color: '#17784F' },
-  { key: 'overweight', label: 'Berat badan berlebih', range: '25 – < 30', min: 25, max: 30, variant: 'warning', color: '#E0A100' },
+  { key: 'overweight', label: 'Berat badan berlebih', range: '25 – < 30', min: 25, max: 30, variant: 'warning', color: '#EAB308' },
   { key: 'obese', label: 'Obesitas', range: '≥ 30', min: 30, max: Infinity, variant: 'danger', color: '#B42318' }
 ]);
 
