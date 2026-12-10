@@ -74,6 +74,15 @@ export function getOptionLabel(options, value, fallback = '-') {
 /* ID tetap untuk data demo (memudahkan relasi dan reset)                    */
 /* ------------------------------------------------------------------------- */
 
+/**
+ * Nama bawaan versi sebelumnya (skema 1). Dipakai storage.js untuk memperbarui
+ * data yang sudah tersimpan di browser ke nama baru, tanpa mereset data lain.
+ */
+export const PREVIOUS_STAFF_NAMES = Object.freeze({
+  'usr-admin-01': { from: 'Rina Kartika', to: 'Donna Vincentya' },
+  'usr-gizi-01': { from: 'Dewi Lestari, S.Gz.', to: 'Donna Vincentya, S.Gz.' }
+});
+
 export const SEED_IDS = Object.freeze({
   admin: 'usr-admin-01',
   nutritionist: 'usr-gizi-01',
