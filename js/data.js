@@ -277,7 +277,7 @@ export function createSeedData(referenceDate = new Date()) {
   const users = [
     user({
       id: ids.admin,
-      name: 'Rina Kartika',
+      name: 'Donna Vincentya',
       email: 'admin@sipagi.demo',
       passwordDemo: 'admin123',
       role: 'admin',
@@ -289,7 +289,7 @@ export function createSeedData(referenceDate = new Date()) {
     }),
     user({
       id: ids.nutritionist,
-      name: 'Dewi Lestari, S.Gz.',
+      name: 'Donna Vincentya, S.Gz.',
       email: 'gizi@sipagi.demo',
       passwordDemo: 'gizi123',
       role: 'nutritionist',
