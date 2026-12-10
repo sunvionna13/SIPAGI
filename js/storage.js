@@ -22,6 +22,7 @@
 
 import {
   createSeedData,
+  PREVIOUS_STAFF_NAMES,
   GENDERS,
   USER_STATUSES,
   MEAL_TYPES,
@@ -47,7 +48,7 @@ import {
 /* ------------------------------------------------------------------------- */
 
 /** Naikkan angka ini jika struktur data berubah, lalu tambahkan migrasi di MIGRATIONS. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const STORAGE_KEYS = Object.freeze({
   users: 'sipagi_users',
@@ -700,12 +701,35 @@ export function savePreferences(changes) {
 /* ------------------------------------------------------------------------- */
 
 /**
- * Migrasi skema. Kunci = versi asal. Contoh jika kelak ada versi 2:
- *   1: () => { const users = getData('users'); ...ubah struktur...; saveData('users', users); }
- * Versi 0 berarti data lama yang belum mencatat versi skema; strukturnya sama dengan versi 1.
+ * Migrasi skema. Kunci = versi asal; setiap fungsi menaikkan data satu versi.
+ * - 0 → 1: data lama tanpa catatan versi; strukturnya sama dengan versi 1.
+ * - 1 → 2: nama bawaan Administrator dan Tenaga Gizi diperbarui.
+ *          Hanya diganti jika nama masih nama bawaan lama (nama yang sudah
+ *          diubah sendiri oleh administrator tidak disentuh).
  */
 const MIGRATIONS = {
-  0: () => {}
+  0: () => {},
+  1: () => {
+    const renameMap = PREVIOUS_STAFF_NAMES;
+
+    const users = readJSON(STORAGE_KEYS.users, null).value;
+    if (Array.isArray(users)) {
+      const updatedUsers = users.map((user) => {
+        const rename = user && renameMap[user.id];
+        return rename && user.name === rename.from ? { ...user, name: rename.to, updatedAt: nowISO() } : user;
+      });
+      writeJSON(STORAGE_KEYS.users, updatedUsers);
+    }
+
+    const activity = readJSON(STORAGE_KEYS.activity, null).value;
+    if (Array.isArray(activity)) {
+      const updatedActivity = activity.map((item) => {
+        const rename = item && renameMap[item.actorId];
+        return rename && item.actorName === rename.from ? { ...item, actorName: rename.to } : item;
+      });
+      writeJSON(STORAGE_KEYS.activity, updatedActivity);
+    }
+  }
 };
 
 function runMigrations(fromVersion) {
