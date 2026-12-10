@@ -46,9 +46,14 @@ export function getPatients({ includeInactive = true } = {}) {
 /* Antropometri & status gizi                                                */
 /* ------------------------------------------------------------------------- */
 
-/** Pengukuran (opsional untuk satu pasien), terbaru lebih dulu. */
-export function getMeasurements({ userId = null } = {}) {
-  const records = getData('anthropometry').filter((record) => !userId || record.userId === userId);
+/**
+ * Pengukuran (opsional untuk satu pasien dan rentang tanggal "YYYY-MM-DD"), terbaru lebih dulu.
+ * @param {{ userId?: string|null, from?: string, to?: string }} options
+ */
+export function getMeasurements({ userId = null, from = '', to = '' } = {}) {
+  const records = getData('anthropometry').filter((record) => (!userId || record.userId === userId)
+    && (!from || record.date >= from)
+    && (!to || record.date <= to));
   return sortByDateDesc(records, 'date', 'createdAt');
 }
 
@@ -91,12 +96,15 @@ export const SUMMARY_STATUS = Object.freeze({
 
 /**
  * Ringkasan status gizi terakhir setiap pasien.
+ * Jika from/to diisi, "terakhir" berarti pengukuran terakhir di dalam rentang tersebut
+ * (dipakai halaman Laporan); tanpa from/to hasilnya sama dengan Dashboard.
+ * @param {{ includeInactive?: boolean, patientIds?: string[]|null, from?: string, to?: string }} options
  * @returns {{ user: object, latest: object|null, assessment: object|null,
  *             measurementCount: number, statusKey: string, badge: { label: string, variant: string } }[]}
  */
-export function getPatientSummaries({ includeInactive = true, patientIds = null } = {}) {
+export function getPatientSummaries({ includeInactive = true, patientIds = null, from = '', to = '' } = {}) {
   const byUser = new Map();
-  getMeasurements().forEach((measurement) => {
+  getMeasurements({ from, to }).forEach((measurement) => {
     if (!byUser.has(measurement.userId)) {
       byUser.set(measurement.userId, []);
     }
