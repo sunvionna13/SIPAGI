@@ -22,7 +22,7 @@
 
 import {
   createSeedData,
-  PREVIOUS_STAFF_NAMES,
+  STAFF_NAME_CHANGES,
   GENDERS,
   USER_STATUSES,
   MEAL_TYPES,
@@ -48,7 +48,7 @@ import {
 /* ------------------------------------------------------------------------- */
 
 /** Naikkan angka ini jika struktur data berubah, lalu tambahkan migrasi di MIGRATIONS. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const STORAGE_KEYS = Object.freeze({
   users: 'sipagi_users',
@@ -701,35 +701,44 @@ export function savePreferences(changes) {
 /* ------------------------------------------------------------------------- */
 
 /**
+ * Mengganti nama bawaan akun staf yang tersimpan (beserta nama pelaku di catatan aktivitas).
+ * Hanya mengganti jika nama masih nama bawaan lama, sehingga nama yang sudah
+ * diubah sendiri oleh administrator tidak disentuh.
+ * @param {Object<string, { from: string, to: string, changes?: object }>} renameMap - ID pengguna → perubahan nama
+ */
+function applyStaffNameChanges(renameMap) {
+  const users = readJSON(STORAGE_KEYS.users, null).value;
+  if (Array.isArray(users)) {
+    const updatedUsers = users.map((user) => {
+      const rename = user && renameMap[user.id];
+      return rename && user.name === rename.from
+        ? { ...user, ...(rename.changes || {}), name: rename.to, updatedAt: nowISO() }
+        : user;
+    });
+    writeJSON(STORAGE_KEYS.users, updatedUsers);
+  }
+
+  const activity = readJSON(STORAGE_KEYS.activity, null).value;
+  if (Array.isArray(activity)) {
+    const updatedActivity = activity.map((item) => {
+      const rename = item && renameMap[item.actorId];
+      return rename && item.actorName === rename.from ? { ...item, actorName: rename.to } : item;
+    });
+    writeJSON(STORAGE_KEYS.activity, updatedActivity);
+  }
+}
+
+/**
  * Migrasi skema. Kunci = versi asal; setiap fungsi menaikkan data satu versi.
  * - 0 → 1: data lama tanpa catatan versi; strukturnya sama dengan versi 1.
  * - 1 → 2: nama bawaan Administrator dan Tenaga Gizi diperbarui.
- *          Hanya diganti jika nama masih nama bawaan lama (nama yang sudah
- *          diubah sendiri oleh administrator tidak disentuh).
+ * - 2 → 3: nama bawaan Administrator diperbarui.
+ * Migrasi berjalan berurutan, sehingga data versi 1 langsung mendapat nama terbaru.
  */
 const MIGRATIONS = {
   0: () => {},
-  1: () => {
-    const renameMap = PREVIOUS_STAFF_NAMES;
-
-    const users = readJSON(STORAGE_KEYS.users, null).value;
-    if (Array.isArray(users)) {
-      const updatedUsers = users.map((user) => {
-        const rename = user && renameMap[user.id];
-        return rename && user.name === rename.from ? { ...user, name: rename.to, updatedAt: nowISO() } : user;
-      });
-      writeJSON(STORAGE_KEYS.users, updatedUsers);
-    }
-
-    const activity = readJSON(STORAGE_KEYS.activity, null).value;
-    if (Array.isArray(activity)) {
-      const updatedActivity = activity.map((item) => {
-        const rename = item && renameMap[item.actorId];
-        return rename && item.actorName === rename.from ? { ...item, actorName: rename.to } : item;
-      });
-      writeJSON(STORAGE_KEYS.activity, updatedActivity);
-    }
-  }
+  1: () => applyStaffNameChanges(STAFF_NAME_CHANGES[1]),
+  2: () => applyStaffNameChanges(STAFF_NAME_CHANGES[2])
 };
 
 function runMigrations(fromVersion) {

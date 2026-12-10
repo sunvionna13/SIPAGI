@@ -75,12 +75,19 @@ export function getOptionLabel(options, value, fallback = '-') {
 /* ------------------------------------------------------------------------- */
 
 /**
- * Nama bawaan versi sebelumnya (skema 1). Dipakai storage.js untuk memperbarui
- * data yang sudah tersimpan di browser ke nama baru, tanpa mereset data lain.
+ * Riwayat perubahan nama bawaan akun staf, per versi skema data.
+ * Dipakai storage.js untuk memperbarui data yang sudah tersimpan di browser
+ * ke nama terbaru tanpa mereset data lain. Kunci = versi asal migrasi.
+ * changes (opsional) = field lain yang ikut diperbarui bersama nama.
  */
-export const PREVIOUS_STAFF_NAMES = Object.freeze({
-  'usr-admin-01': { from: 'Rina Kartika', to: 'Donna Vincentya' },
-  'usr-gizi-01': { from: 'Dewi Lestari, S.Gz.', to: 'Donna Vincentya, S.Gz.' }
+export const STAFF_NAME_CHANGES = Object.freeze({
+  1: {
+    'usr-admin-01': { from: 'Rina Kartika', to: 'Donna Vincentya' },
+    'usr-gizi-01': { from: 'Dewi Lestari, S.Gz.', to: 'Donna Vincentya, S.Gz.' }
+  },
+  2: {
+    'usr-admin-01': { from: 'Donna Vincentya', to: 'Abd. Haris Ak. Mangge, S.Kom., M.A.P.', changes: { gender: 'male' } }
+  }
 });
 
 export const SEED_IDS = Object.freeze({
@@ -286,12 +293,12 @@ export function createSeedData(referenceDate = new Date()) {
   const users = [
     user({
       id: ids.admin,
-      name: 'Donna Vincentya',
+      name: 'Abd. Haris Ak. Mangge, S.Kom., M.A.P.',
       email: 'admin@sipagi.demo',
       passwordDemo: 'admin123',
       role: 'admin',
       birthDate: bornYearsAgo(39, 40),
-      gender: 'female',
+      gender: 'male',
       address: 'Jl. Anggrek Sehat No. 8, Kota Palu',
       phone: '0812-0000-1001',
       registrationOffset: -240
